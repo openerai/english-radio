@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>English Radio — 영어 라디오</title>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116">
+<meta name="description" content="전 세계 영어 라디오를 듣는 스트리밍 플레이어. 영어 학습용 난이도 표시 포함.">
+<!-- iOS 홈 화면 앱 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="English Radio">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+
+<script src="hls.min.js"></script>
+<style>
+  :root{
+    --bg:#0e1116; --bg2:#151a22; --card:#1a212b; --card-hi:#212b38;
+    --fg:#e8edf5; --muted:#8b98ab; --line:#28313f;
+    --accent:#4da3ff; --accent2:#7ee0c0; --warn:#ffb454; --err:#ff6b6b;
+  }
+  :root[data-theme="light"]{
+    --bg:#f6f8fb; --bg2:#ffffff; --card:#ffffff; --card-hi:#eef4ff;
+    --fg:#16202e; --muted:#64748b; --line:#dde4ee;
+    --accent:#1666d4; --accent2:#0f9c7a; --warn:#b96b00; --err:#d33;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; background:var(--bg); color:var(--fg);
+    font-family:"Pretendard","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+    padding-bottom:calc(112px + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust:100%;
+    overscroll-behavior-y:none;
+  }
+  a{color:var(--accent)}
+  header{
+    position:sticky; top:0; z-index:20; background:var(--bg2);
+    border-bottom:1px solid var(--line);
+    padding:14px 20px;
+    padding-top:calc(14px + env(safe-area-inset-top));
+  }
+  .wrap{max-width:1120px; margin:0 auto}
+  .topline{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  h1{font-size:19px; margin:0; letter-spacing:-.3px; white-space:nowrap}
+  h1 span{color:var(--muted); font-weight:400; font-size:13px; margin-left:6px}
+  .search{
+    flex:1; min-width:220px; display:flex; align-items:center; gap:8px;
+    background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px;
+  }
+  .search input{
+    flex:1; background:none; border:0; outline:none; color:var(--fg); font-size:14px;
+    font-family:inherit;
+  }
+  .search input::placeholder{color:var(--muted)}
+  button{font-family:inherit; cursor:pointer}
+  .btn{
+    background:var(--card); color:var(--fg); border:1px solid var(--line);
+    border-radius:9px; padding:8px 13px; font-size:13px;
+  }
+  .btn:hover{background:var(--card-hi); border-color:var(--accent)}
+  .btn.primary{background:var(--accent); color:#fff; border-color:transparent}
+  .btn.primary:hover{filter:brightness(1.12)}
+  .chips{display:flex; gap:7px; margin-top:12px; flex-wrap:wrap}
+  .chip{
+    background:var(--card); border:1px solid var(--line); color:var(--muted);
+    border-radius:99px; padding:6px 14px; font-size:13px;
+  }
+  .chip.on{background:var(--accent); color:#fff; border-color:transparent}
+  main{max-width:1120px; margin:0 auto; padding:22px 20px}
+  h2.sec{font-size:14px; color:var(--muted); font-weight:600; margin:26px 0 12px; letter-spacing:.2px}
+  h2.sec:first-child{margin-top:0}
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(248px,1fr)); gap:11px}
+  .card{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:12px; padding:13px 14px; cursor:pointer; transition:.14s;
+  }
+  .card:hover{background:var(--card-hi); border-color:var(--accent); transform:translateY(-1px)}
+  .card.playing{border-color:var(--accent); background:var(--card-hi)}
+  .card .nm{font-weight:600; font-size:14.5px; padding-right:26px; line-height:1.35}
+  .card .ds{color:var(--muted); font-size:12.5px; margin-top:4px; line-height:1.45}
+  .tags{display:flex; gap:5px; margin-top:9px; flex-wrap:wrap; align-items:center}
+  .tag{font-size:10.5px; padding:2.5px 7px; border-radius:5px; background:var(--bg); color:var(--muted); border:1px solid var(--line)}
+  .tag.lv1{color:var(--accent2); border-color:var(--accent2)}
+  .tag.lv2{color:var(--accent); border-color:var(--accent)}
+  .tag.lv3{color:var(--warn); border-color:var(--warn)}
+  .tag.http{color:var(--warn); border-color:var(--warn)}
+  .star{
+    position:absolute; top:9px; right:9px; background:none; border:0; font-size:16px;
+    color:var(--line); padding:3px; line-height:1;
+  }
+  .star.on{color:var(--warn)}
+  .star:hover{color:var(--warn)}
+  .eq{display:none; gap:2px; align-items:flex-end; height:11px; margin-left:auto}
+  .card.playing .eq{display:flex}
+  .eq i{width:3px; background:var(--accent); border-radius:1px; animation:bounce .9s infinite ease-in-out}
+  .eq i:nth-child(2){animation-delay:.18s} .eq i:nth-child(3){animation-delay:.36s}
+  @keyframes bounce{0%,100%{height:3px}50%{height:11px}}
+  .empty{color:var(--muted); font-size:14px; padding:28px 4px}
+  /* player bar */
+  .bar{
+    position:fixed; left:0; right:0; bottom:0; z-index:30;
+    background:var(--bg2); border-top:1px solid var(--line);
+    padding:11px 20px;
+    padding-bottom:calc(11px + env(safe-area-inset-bottom));
+  }
+  .barin{max-width:1120px; margin:0 auto; display:flex; align-items:center; gap:16px; flex-wrap:wrap}
+  .play{
+    width:46px; height:46px; border-radius:50%; border:0; background:var(--accent); color:#fff;
+    font-size:17px; display:flex; align-items:center; justify-content:center; flex:none;
+  }
+  .play:hover{filter:brightness(1.12)}
+  .play:disabled{background:var(--line); color:var(--muted); cursor:default}
+  .now{min-width:170px; flex:1}
+  .now .t{font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .now .s{font-size:12px; color:var(--muted); margin-top:2px}
+  .now .s.err{color:var(--err)}
+  .now .s.live::before{content:"● "; color:var(--accent2)}
+  .ctrl{display:flex; align-items:center; gap:9px; font-size:12.5px; color:var(--muted)}
+  input[type=range]{accent-color:var(--accent); width:96px}
+  select{
+    background:var(--card); color:var(--fg); border:1px solid var(--line);
+    border-radius:8px; padding:6px 8px; font-size:12.5px; font-family:inherit;
+  }
+  .stat{font-size:12px; color:var(--muted); white-space:nowrap}
+  .hint{color:var(--muted); font-size:12px; margin-top:24px; line-height:1.7; border-top:1px solid var(--line); padding-top:14px}
+  kbd{background:var(--card); border:1px solid var(--line); border-radius:4px; padding:1px 5px; font-size:11px; font-family:inherit}
+  .iostip{
+    display:none; align-items:flex-start; gap:10px;
+    background:var(--card-hi); border:1px solid var(--accent); border-radius:12px;
+    padding:12px 14px; margin-bottom:18px; font-size:13px; line-height:1.6;
+  }
+  .iostip.show{display:flex}
+  .iostip b{color:var(--accent)}
+  .iostip button{background:none; border:0; color:var(--muted); font-size:16px; margin-left:auto; padding:0 2px}
+  @media(max-width:620px){
+    header{padding:12px 14px; padding-top:calc(12px + env(safe-area-inset-top))}
+    main{padding:18px 14px}
+    h1{font-size:17px}
+    h1 span{display:none}
+    /* 제목·테마 / 검색·전세계검색 을 2행 그리드로 고정 (줄바꿈 방지) */
+    .topline{
+      display:grid; grid-template-columns:1fr auto; gap:9px;
+      grid-template-areas:"title theme" "search world";
+    }
+    h1{grid-area:title; align-self:center}
+    #btnTheme{grid-area:theme; justify-self:end; width:46px; text-align:center}
+    body{padding-bottom:calc(134px + env(safe-area-inset-bottom))}
+    .search{grid-area:search; min-width:0}
+    #btnWorld{grid-area:world; white-space:nowrap}
+    .chips{margin-top:10px}
+    #volNum{display:none}
+    select{padding:7px 6px; font-size:12px}
+    .ctrl{gap:6px}
+    /* iOS는 16px 미만 입력창에 포커스하면 화면을 확대한다 */
+    .search input, .search{font-size:16px}
+    .search{padding:9px 12px}
+    .grid{grid-template-columns:1fr; gap:9px}
+    .card{padding:14px 15px}
+    .chip{padding:8px 15px}
+    .bar{padding:10px 14px; padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+    .barin{gap:12px}
+    .play{width:52px; height:52px; font-size:19px}
+    .now{order:-1; width:100%; flex:none}
+    .stat{display:none}
+    input[type=range]{width:62px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topline">
+      <h1>📻 English Radio<span>영어 라디오</span></h1>
+      <div class="search">
+        <span style="color:var(--muted)">🔍</span>
+        <input id="q" placeholder="방송국 이름 검색  (예: BBC, jazz, news)" autocomplete="off">
+      </div>
+      <button class="btn" id="btnWorld">전 세계 검색</button>
+      <button class="btn" id="btnTheme" title="테마 전환">🌙</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main>
+  <div class="iostip" id="iostip">
+    <span style="font-size:17px">📱</span>
+    <div>
+      아이폰에서는 하단 <b>공유 버튼</b> → <b>홈 화면에 추가</b>를 누르면
+      앱처럼 전체화면으로 쓸 수 있습니다.<br>
+      <span style="color:var(--muted)">잠금화면 재생이 멈추면 Safari 탭에서 직접 여세요.</span>
+    </div>
+    <button id="iostipX" title="닫기">✕</button>
+  </div>
+  <div id="worldSec" style="display:none">
+    <h2 class="sec">🌍 전 세계 검색 결과 <span id="worldInfo" style="font-weight:400"></span></h2>
+    <div class="grid" id="worldGrid"></div>
+  </div>
+  <div id="listSec">
+    <h2 class="sec" id="listTitle">추천 방송국</h2>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" style="display:none">검색 결과가 없습니다. ‘전 세계 검색’을 눌러보세요.</div>
+  </div>
+  <div class="hint">
+    <b>단축키</b> — <kbd>Space</kbd> 재생/정지 · <kbd>↑</kbd><kbd>↓</kbd> 볼륨 · <kbd>←</kbd><kbd>→</kbd> 이전/다음 방송국 · <kbd>/</kbd> 검색<br>
+    난이도는 대략적인 기준입니다. <b>초급</b>은 VOA Learning English처럼 느리고 쉬운 어휘로 진행되는 방송입니다.
+  </div>
+</main>
+
+<div class="bar">
+  <div class="barin">
+    <button class="play" id="btnPlay" disabled>▶</button>
+    <div class="now">
+      <div class="t" id="nowName">방송국을 선택하세요</div>
+      <div class="s" id="nowState">대기 중</div>
+    </div>
+    <div class="ctrl" id="volBox">
+      <span>🔊</span><input type="range" id="vol" min="0" max="100" value="80">
+      <span id="volNum" style="width:30px">80</span>
+    </div>
+    <div class="ctrl">
+      <span>⏰</span>
+      <select id="sleep">
+        <option value="0">타이머 끄기</option>
+        <option value="15">15분</option>
+        <option value="30">30분</option>
+        <option value="45">45분</option>
+        <option value="60">60분</option>
+        <option value="90">90분</option>
+        <option value="120">120분</option>
+      </select>
+      <span id="sleepLeft"></span>
+    </div>
+    <div class="stat">오늘 청취 <b id="todayMin">0분</b></div>
+  </div>
+</div>
+
+<script>
+/* ---------- 방송국 목록 (2026-08 기준 스트림 동작 확인) ---------- */
+const STATIONS = [
+  // 영어 학습
+  {n:"VOA Learning English", d:"천천히·쉬운 어휘로 읽는 미국 뉴스. 입문자에게 최적", c:"🇺🇸", t:["learn","news"], lv:1,
+   u:"https://voa-ingest.akamaized.net/hls/live/2035234/160_342L/playlist.m3u8"},
+  {n:"AudioBook Radio", d:"고전 소설 낭독 24시간. 또박또박한 발음", c:"🌐", t:["learn","talk"], lv:2,
+   u:"https://audiobookradio.out.airtime.pro/audiobookradio_a"},
+  {n:"ABC Radio National", d:"호주 공영 교양·다큐 토크. 말이 또렷한 편", c:"🇦🇺", t:["learn","talk"], lv:2,
+   u:"https://abc.streamguys1.com/live/rnnsw/icecast.audio"},
+
+  // 뉴스 · 시사
+  {n:"BBC World Service", d:"영국 BBC 국제방송. 세계 뉴스의 기준", c:"🇬🇧", t:["news"], lv:2,
+   u:"https://as-hls-ww-live.akamaized.net/pool_87948813/live/ww/bbc_world_service/bbc_world_service.isml/bbc_world_service-audio%3d128000.norewind.m3u8",
+   f:"https://stream.live.vc.bbcmedia.co.uk/bbc_world_service"},
+  {n:"BBC News", d:"BBC 뉴스 전용 채널. 짧은 리포트 위주", c:"🇬🇧", t:["news"], lv:2,
+   u:"https://as-hls-ww-live.akamaized.net/pool_53367543/live/ww/bbc_sounds_news/bbc_sounds_news.isml/bbc_sounds_news-audio%3d128000.norewind.m3u8"},
+  {n:"BBC Radio 4", d:"시사·다큐·라디오 드라마. 정통 영국식 영어", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://as-hls-ww-live.akamaized.net/pool_55057080/live/ww/bbc_radio_fourfm/bbc_radio_fourfm.isml/bbc_radio_fourfm-audio%3d128000.norewind.m3u8"},
+  {n:"BBC Radio 5 Live", d:"뉴스 + 스포츠 생중계 토크", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://as-hls-ww-live.akamaized.net/pool_89021708/live/ww/bbc_radio_five_live/bbc_radio_five_live.isml/bbc_radio_five_live-audio%3d128000.norewind.m3u8"},
+  {n:"NPR", d:"미국 공영 라디오. 차분한 뉴스·인터뷰", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://npr-ice.streamguys1.com/live.mp3"},
+  {n:"WNYC 93.9", d:"뉴욕 공영 라디오. 시사·문화 프로그램", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://fm939.wnyc.org/wnycfm"},
+  {n:"CNN", d:"CNN TV 오디오 생중계", c:"🇺🇸", t:["news"], lv:3,
+   u:"https://tunein.cdnstream1.com/2868_96.mp3"},
+  {n:"MSNBC", d:"MSNBC TV 오디오 생중계", c:"🇺🇸", t:["news"], lv:3,
+   u:"https://tunein.cdnstream1.com/3511_96.mp3"},
+  {n:"Fox News Radio", d:"폭스 뉴스 라디오", c:"🇺🇸", t:["news"], lv:3,
+   u:"https://live.amperwave.net/direct/foxnewsradio-foxnewsradioaac-imc?source=fnr.web"},
+  {n:"Bloomberg Radio", d:"경제·금융 전문 뉴스", c:"🇺🇸", t:["news"], lv:3,
+   u:"https://playerservices.streamtheworld.com/api/livestream-redirect/WBBRDCAAC.aac"},
+  {n:"Sky News Radio", d:"영국 스카이뉴스", c:"🇬🇧", t:["news"], lv:3,
+   u:"https://video.news.sky.com/snr/news/snrnews.mp3"},
+  {n:"Times Radio", d:"더 타임스의 뉴스·토크 채널", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://timesradio.wireless.radio/stream"},
+  {n:"LBC", d:"영국 대표 시사 콜인 토크쇼", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://media-ice.musicradio.com/LBCUK"},
+  {n:"Al Jazeera English", d:"중동 시각의 국제 뉴스. 발음이 명료", c:"🇶🇦", t:["news"], lv:2,
+   u:"https://live-hls-audio-web-aje.getaj.net/VOICE-AJE/01.m3u8"},
+  {n:"ABC News Radio", d:"호주 공영 24시간 뉴스", c:"🇦🇺", t:["news"], lv:2,
+   u:"https://abc.streamguys1.com/live/newsradio/icecast.audio"},
+  {n:"CBC Radio One", d:"캐나다 공영 뉴스·시사 (토론토)", c:"🇨🇦", t:["news","talk"], lv:2,
+   u:"https://cbcradiolive.akamaized.net/hls/live/2041036/ES_R1ETR/master.m3u8"},
+
+  // 음악
+  {n:"BBC Radio 1", d:"영국 최신 팝 차트 + DJ 토크", c:"🇬🇧", t:["music"],
+   u:"https://as-hls-ww-live.akamaized.net/pool_01505109/live/ww/bbc_radio_one/bbc_radio_one.isml/bbc_radio_one-audio%3d128000.norewind.m3u8",
+   f:"https://media-ssl.musicradio.com/CapitalUK"},
+  {n:"BBC Radio 2", d:"팝·클래식 히트곡과 진행자 토크", c:"🇬🇧", t:["music","talk"],
+   u:"https://as-hls-ww-live.akamaized.net/pool_74208725/live/ww/bbc_radio_two/bbc_radio_two.isml/bbc_radio_two-audio%3d128000.norewind.m3u8"},
+  {n:"BBC Radio 6 Music", d:"인디·얼터너티브 중심 큐레이션", c:"🇬🇧", t:["music"],
+   u:"https://as-hls-ww-live.akamaized.net/pool_81827798/live/ww/bbc_6music/bbc_6music.isml/bbc_6music-audio%3d128000.norewind.m3u8"},
+  {n:"Capital FM", d:"영국 1위 히트 뮤직 채널", c:"🇬🇧", t:["music"],
+   u:"https://media-ssl.musicradio.com/CapitalUK"},
+  {n:"Heart 80s", d:"80년대 팝 전문", c:"🇬🇧", t:["music"],
+   u:"https://media-ssl.musicradio.com/Heart80sMP3"},
+  {n:"KEXP 90.3 Seattle", d:"세계적으로 유명한 인디 음악 스테이션", c:"🇺🇸", t:["music"],
+   u:"https://kexp.streamguys1.com/kexp160.aac"},
+  {n:"Radio Paradise", d:"장르 불문 큐레이션. 광고 없음", c:"🇺🇸", t:["music"],
+   u:"https://stream-uk1.radioparadise.com/aac-320"},
+  {n:"NTS Radio", d:"런던 언더그라운드 실험 음악", c:"🇬🇧", t:["music"],
+   u:"https://stream-relay-geo.ntslive.net/stream"},
+  {n:"SomaFM Groove Salad", d:"작업용 다운템포·앰비언트", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/groovesalad-128-mp3"},
+  {n:"SomaFM Secret Agent", d:"스파이 영화풍 라운지·재즈", c:"🇺🇸", t:["music"],
+   u:"https://ice6.somafm.com/secretagent-128-mp3"},
+  {n:"SomaFM Underground 80s", d:"80년대 뉴웨이브·신스팝", c:"🇺🇸", t:["music"],
+   u:"https://ice6.somafm.com/u80s-128-mp3"},
+  {n:"Jazz24", d:"24시간 재즈 전문 (KNKX)", c:"🇺🇸", t:["music"],
+   u:"https://knkx-live-a.edge.audiocdn.com/6285_128k"},
+  {n:"Classic FM", d:"영국 대표 클래식 채널", c:"🇬🇧", t:["music"],
+   u:"https://media-ice.musicradio.com/ClassicFMMP3"},
+  {n:"WQXR", d:"뉴욕 클래식 공영 방송", c:"🇺🇸", t:["music"],
+   u:"https://stream.wqxr.org/wqxr"},
+  {n:"YourClassical Relax", d:"잔잔한 클래식. 수면·집중용", c:"🇺🇸", t:["music"],
+   u:"https://relax.stream.publicradio.org/relax.mp3"},
+  {n:"181.FM The Beat", d:"힙합 · R&B", c:"🇺🇸", t:["music"],
+   u:"https://listen.181fm.com/181-beat_128k.mp3"}
+];
+STATIONS.forEach((s,i)=> s.id = "s"+i);
+
+const FILTERS = [
+  {k:"all",   label:"전체"},
+  {k:"fav",   label:"★ 즐겨찾기"},
+  {k:"learn", label:"영어 학습"},
+  {k:"news",  label:"뉴스 · 시사"},
+  {k:"talk",  label:"토크 · 교양"},
+  {k:"music", label:"음악"}
+];
+const LV = {1:["초급","lv1"], 2:["중급","lv2"], 3:["고급","lv3"]};
+
+/* ---------- 저장소 ---------- */
+const LS = {
+  get(k,dv){ try{ const v=localStorage.getItem("engradio."+k); return v===null?dv:JSON.parse(v);}catch(e){return dv} },
+  set(k,v){ try{ localStorage.setItem("engradio."+k, JSON.stringify(v)); }catch(e){} }
+};
+let favs   = LS.get("favs", []);
+let filter = LS.get("filter", "all");
+let theme  = LS.get("theme", "dark");
+
+/* ---------- DOM ---------- */
+const $ = s => document.querySelector(s);
+const grid=$("#grid"), chipsEl=$("#chips"), qEl=$("#q"), emptyEl=$("#empty");
+const worldSec=$("#worldSec"), worldGrid=$("#worldGrid"), worldInfo=$("#worldInfo");
+const btnPlay=$("#btnPlay"), nowName=$("#nowName"), nowState=$("#nowState");
+const volEl=$("#vol"), volNum=$("#volNum"), sleepEl=$("#sleep"), sleepLeft=$("#sleepLeft");
+const todayMin=$("#todayMin"), listTitle=$("#listTitle");
+
+/* ---------- 오디오 엔진 ---------- */
+const audio = new Audio();
+audio.preload = "none";
+audio.volume  = LS.get("vol", 80)/100;
+let hls = null, current = null, tryIdx = 0, retry = 0, retryTimer = null;
+
+const isHls = u => /\.m3u8(\?|$)/i.test(u);
+const urlsOf = s => [s.u, s.f].filter(Boolean);
+
+function setState(txt, cls){
+  nowState.textContent = txt;
+  nowState.className = "s" + (cls ? " "+cls : "");
+}
+
+function teardown(){
+  clearTimeout(retryTimer);
+  if(hls){ try{ hls.destroy(); }catch(e){} hls=null; }
+  audio.pause();
+  audio.removeAttribute("src");
+  try{ audio.load(); }catch(e){}
+}
+
+function stopPlay(){
+  teardown();
+  btnPlay.textContent = "▶";
+  if(current) setState("정지됨");
+  render();
+}
+
+function play(st, urlIndex){
+  teardown();
+  current = st; tryIdx = urlIndex||0;
+  if(!urlIndex) retry = 0;
+  const url = urlsOf(st)[tryIdx];
+  if(!url){ setState("재생할 수 없습니다", "err"); return; }
+
+  nowName.textContent = (st.c||"📻") + "  " + st.n;
+  setState("연결 중…");
+  btnPlay.disabled = false;
+  btnPlay.textContent = "⏸";
+
+  if(isHls(url) && window.Hls && Hls.isSupported()){
+    hls = new Hls({ liveDurationInfinity:true, lowLatencyMode:false, manifestLoadingTimeOut:12000 });
+    hls.loadSource(url);
+    hls.attachMedia(audio);
+    hls.on(Hls.Events.MANIFEST_PARSED, ()=> audio.play().catch(onFail));
+    hls.on(Hls.Events.ERROR, (e,data)=>{ if(data && data.fatal) onFail(); });
+  }else{
+    audio.src = url;             // 브라우저 기본 재생 (Safari는 HLS도 지원)
+    audio.play().catch(onFail);
+  }
+  LS.set("last", st.id.startsWith("s") ? st.id : null);
+  render();
+}
+
+function onFail(){
+  if(!current) return;
+  const list = urlsOf(current);
+  if(tryIdx + 1 < list.length){          // 예비 주소 시도
+    setState("예비 주소로 재시도 중…", "");
+    play(current, tryIdx+1);
+    return;
+  }
+  if(retry < 4){                          // 지수적 재연결
+    retry++;
+    const wait = 2000 * retry;
+    setState("연결 실패 — " + (wait/1000) + "초 후 재시도 (" + retry + "/4)", "err");
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(()=> play(current, 0), wait);
+  }else{
+    setState("재생할 수 없습니다. 다른 방송국을 선택하세요", "err");
+    btnPlay.textContent = "▶";
+  }
+}
+
+audio.addEventListener("playing", ()=>{ retry=0; setState("재생 중 · LIVE","live"); btnPlay.textContent="⏸"; render(); });
+audio.addEventListener("waiting", ()=> setState("버퍼링…"));
+audio.addEventListener("stalled", ()=> setState("신호 지연…"));
+audio.addEventListener("error",   ()=>{ if(current && !hls) onFail(); });
+audio.addEventListener("pause",   ()=>{ btnPlay.textContent="▶"; });
+
+btnPlay.onclick = ()=>{
+  if(!current) return;
+  if(audio.paused) play(current, 0); else stopPlay();
+};
+
+/* ---------- 볼륨 ----------
+   iOS는 audio.volume 이 읽기 전용이다. 코드로 음량을 못 바꾸므로
+   슬라이더 대신 기기 버튼을 쓰라고 안내한다. */
+const VOL_OK = (()=>{
+  try{ const a = new Audio(); a.volume = 0.42; return Math.abs(a.volume - 0.42) < 0.01; }
+  catch(e){ return false; }
+})();
+volEl.value = LS.get("vol", 80);
+volNum.textContent = volEl.value;
+volEl.oninput = ()=>{
+  if(!VOL_OK) return;
+  audio.volume = volEl.value/100;
+  volNum.textContent = volEl.value;
+  LS.set("vol", +volEl.value);
+};
+if(!VOL_OK){
+  audio.volume = 1;
+  $("#volBox").innerHTML = '<span>🔊</span><span style="font-size:11.5px">기기 음량 버튼 사용</span>';
+}
+
+/* ---------- 수면 타이머 ---------- */
+let sleepUntil = 0;
+sleepEl.onchange = ()=>{
+  const m = +sleepEl.value;
+  sleepUntil = m ? Date.now() + m*60000 : 0;
+  sleepLeft.textContent = "";
+};
+function fadeStop(){
+  if(!VOL_OK){                       // iOS: 페이드 불가 → 바로 정지
+    stopPlay();
+    setState("수면 타이머로 종료됨");
+    return;
+  }
+  const start = audio.volume;
+  const t = setInterval(()=>{
+    audio.volume = Math.max(0, audio.volume - start/20);
+    if(audio.volume <= 0.001){
+      clearInterval(t); stopPlay();
+      audio.volume = volEl.value/100;
+      setState("수면 타이머로 종료됨");
+    }
+  }, 250);
+}
+
+/* ---------- 청취 시간 누적 ---------- */
+function todayKey(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+let listen = LS.get("listen", {d:todayKey(), s:0});
+if(listen.d !== todayKey()) listen = {d:todayKey(), s:0};
+function fmtMin(sec){
+  const m = Math.floor(sec/60);
+  return m < 60 ? m+"분" : Math.floor(m/60)+"시간 "+(m%60)+"분";
+}
+todayMin.textContent = fmtMin(listen.s);
+
+setInterval(()=>{
+  if(!audio.paused && current){
+    listen.s++;
+    if(listen.s % 10 === 0){ LS.set("listen", listen); todayMin.textContent = fmtMin(listen.s); }
+  }
+  if(sleepUntil){
+    const left = sleepUntil - Date.now();
+    if(left <= 0){ sleepUntil=0; sleepEl.value="0"; sleepLeft.textContent=""; fadeStop(); }
+    else sleepLeft.textContent = Math.ceil(left/60000) + "분";
+  }
+}, 1000);
+window.addEventListener("beforeunload", ()=> LS.set("listen", listen));
+
+/* ---------- 카드 렌더링 ---------- */
+function cardHTML(s, isWorld){
+  const fav = favs.includes(s.n);
+  const on  = current && current.n === s.n && !audio.paused;
+  let tags = "";
+  if(s.lv) tags += '<span class="tag '+LV[s.lv][1]+'">'+LV[s.lv][0]+'</span>';
+  (s.t||[]).forEach(t=>{
+    const m = {learn:"학습", news:"뉴스", talk:"토크", music:"음악"}[t];
+    if(m) tags += '<span class="tag">'+m+'</span>';
+  });
+  if(isWorld && s.u.startsWith("http:")) tags += '<span class="tag http">http</span>';
+  if(isWorld && s.br) tags += '<span class="tag">'+s.br+'k</span>';
+  return '<div class="card'+(on?" playing":"")+'" data-k="'+encodeURIComponent(s.n)+'">'
+    + '<button class="star'+(fav?" on":"")+'" data-fav="'+encodeURIComponent(s.n)+'">'+(fav?"★":"☆")+'</button>'
+    + '<div class="nm">'+(s.c||"📻")+' '+esc(s.n)+'</div>'
+    + '<div class="ds">'+esc(s.d||"")+'</div>'
+    + '<div class="tags">'+tags+'<span class="eq"><i></i><i></i><i></i></span></div>'
+    + '</div>';
+}
+function esc(t){ return String(t).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+let worldResults = [];
+
+function render(){
+  chipsEl.innerHTML = FILTERS.map(f =>
+    '<button class="chip'+(filter===f.k?" on":"")+'" data-f="'+f.k+'">'+f.label+'</button>').join("");
+
+  const q = qEl.value.trim().toLowerCase();
+  let list = STATIONS.filter(s=>{
+    if(filter==="fav"  && !favs.includes(s.n)) return false;
+    if(filter!=="all" && filter!=="fav" && !(s.t||[]).includes(filter)) return false;
+    if(q && !(s.n+" "+(s.d||"")).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  list.sort((a,b)=> (favs.includes(b.n)?1:0) - (favs.includes(a.n)?1:0));
+
+  listTitle.textContent = filter==="fav" ? "★ 즐겨찾기"
+    : (FILTERS.find(f=>f.k===filter)||{}).label + " (" + list.length + ")";
+  grid.innerHTML = list.map(s=>cardHTML(s,false)).join("");
+  emptyEl.style.display = list.length ? "none" : "block";
+
+  worldGrid.innerHTML = worldResults.map(s=>cardHTML(s,true)).join("");
+  worldSec.style.display = worldResults.length ? "block" : "none";
+}
+
+document.addEventListener("click", e=>{
+  const f = e.target.closest("[data-f]");
+  if(f){ filter = f.dataset.f; LS.set("filter", filter); render(); return; }
+
+  const fv = e.target.closest("[data-fav]");
+  if(fv){
+    const n = decodeURIComponent(fv.dataset.fav);
+    const i = favs.indexOf(n);
+    if(i<0) favs.push(n); else favs.splice(i,1);
+    LS.set("favs", favs); render();
+    e.stopPropagation(); return;
+  }
+
+  const c = e.target.closest(".card");
+  if(c){
+    const n = decodeURIComponent(c.dataset.k);
+    const st = STATIONS.find(s=>s.n===n) || worldResults.find(s=>s.n===n);
+    if(!st) return;
+    if(current && current.n===st.n && !audio.paused) stopPlay(); else play(st, 0);
+  }
+});
+
+qEl.oninput = render;
+
+/* ---------- 전 세계 검색 (Radio Browser API) ---------- */
+const API = ["https://de1.api.radio-browser.info","https://nl1.api.radio-browser.info","https://at1.api.radio-browser.info"];
+$("#btnWorld").onclick = async ()=>{
+  const q = qEl.value.trim();
+  if(!q){ qEl.focus(); worldInfo.textContent = "— 검색어를 입력하세요"; worldSec.style.display="block"; return; }
+  worldInfo.textContent = "— 검색 중…";
+  worldSec.style.display = "block";
+  worldResults = [];
+  render(); worldInfo.textContent = "— 검색 중…";
+
+  for(const base of API){
+    try{
+      const url = base + "/json/stations/search?name=" + encodeURIComponent(q)
+                + "&limit=40&hidebroken=true&order=clickcount&reverse=true";
+      const res = await fetch(url, {headers:{"User-Agent":"EngRadio/1.0"}});
+      const js  = await res.json();
+      const seen = new Set();
+      const secure = location.protocol === "https:";
+      let blocked = 0;
+      worldResults = js.filter(s=>{
+        const u = s.url_resolved || s.url;
+        if(!u || seen.has(u)) return false;
+        // https로 서비스될 때 http 스트림은 브라우저가 차단하므로 아예 숨긴다
+        if(secure && u.indexOf("http:") === 0){ blocked++; return false; }
+        seen.add(u); return true;
+      }).slice(0,36).map(s=>({
+        n: s.name.trim().slice(0,70),
+        d: [s.country, s.language, s.tags].filter(Boolean).join(" · ").slice(0,80),
+        c: flag(s.countrycode),
+        u: s.url_resolved || s.url,
+        br: s.bitrate || 0,
+        t: []
+      }));
+      worldInfo.textContent = "— " + worldResults.length + "개"
+        + (blocked ? "  (보안 연결이 아닌 " + blocked + "개 제외)" : "");
+      render();
+      return;
+    }catch(err){ /* 다음 서버 시도 */ }
+  }
+  worldInfo.textContent = "— 검색 서버에 연결하지 못했습니다 (인터넷 연결 확인)";
+  render();
+};
+function flag(cc){
+  if(!cc || cc.length!==2) return "🌐";
+  return String.fromCodePoint(...[...cc.toUpperCase()].map(c=>0x1F1E6 + c.charCodeAt(0) - 65));
+}
+
+/* ---------- 테마 ---------- */
+function applyTheme(){
+  document.documentElement.dataset.theme = theme;
+  $("#btnTheme").textContent = theme==="dark" ? "🌙" : "☀️";
+}
+$("#btnTheme").onclick = ()=>{ theme = theme==="dark"?"light":"dark"; LS.set("theme",theme); applyTheme(); };
+applyTheme();
+
+/* ---------- 단축키 ---------- */
+document.addEventListener("keydown", e=>{
+  if(e.target.tagName==="INPUT" || e.target.tagName==="SELECT"){
+    if(e.key==="Escape") e.target.blur();
+    return;
+  }
+  if(e.key===" "){ e.preventDefault(); btnPlay.click(); }
+  else if(e.key==="ArrowUp"){   e.preventDefault(); volEl.value = Math.min(100,+volEl.value+5); volEl.oninput(); }
+  else if(e.key==="ArrowDown"){ e.preventDefault(); volEl.value = Math.max(0,  +volEl.value-5); volEl.oninput(); }
+  else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
+    e.preventDefault();
+    const i = current ? STATIONS.findIndex(s=>s.n===current.n) : -1;
+    const nx = (i + (e.key==="ArrowRight"?1:-1) + STATIONS.length) % STATIONS.length;
+    play(STATIONS[nx<0?0:nx], 0);
+  }
+  else if(e.key==="/"){ e.preventDefault(); qEl.focus(); }
+});
+
+/* ---------- 잠금화면 / OS 미디어 컨트롤 ---------- */
+if("mediaSession" in navigator){
+  navigator.mediaSession.setActionHandler("play",  ()=> current && play(current,0));
+  navigator.mediaSession.setActionHandler("pause", ()=> stopPlay());
+  try{ navigator.mediaSession.setActionHandler("stop", ()=> stopPlay()); }catch(e){}
+  const step = d => ()=>{
+    const i = current ? STATIONS.findIndex(s=>s.n===current.n) : -1;
+    play(STATIONS[(i + d + STATIONS.length) % STATIONS.length], 0);
+  };
+  try{ navigator.mediaSession.setActionHandler("nexttrack",     step(1));  }catch(e){}
+  try{ navigator.mediaSession.setActionHandler("previoustrack", step(-1)); }catch(e){}
+}
+audio.addEventListener("playing", ()=>{
+  if("mediaSession" in navigator && current){
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: current.n,
+      artist: current.d || "English Radio",
+      album: "English Radio",
+      artwork: [
+        {src:"icons/icon-192.png", sizes:"192x192", type:"image/png"},
+        {src:"icons/icon-512.png", sizes:"512x512", type:"image/png"}
+      ]
+    });
+    navigator.mediaSession.playbackState = "playing";
+  }
+});
+audio.addEventListener("pause", ()=>{
+  if("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+});
+
+/* ---------- 아이폰: 홈 화면에 추가 안내 ---------- */
+const standalone = window.navigator.standalone === true
+  || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+  || (navigator.maxTouchPoints > 2 && /Macintosh/.test(navigator.userAgent));
+if(isIOS && !standalone && !LS.get("tipHidden", false)) $("#iostip").classList.add("show");
+$("#iostipX").onclick = ()=>{ $("#iostip").classList.remove("show"); LS.set("tipHidden", true); };
+
+/* ---------- 서비스워커 (오프라인 실행 + 홈 화면 설치) ---------- */
+if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+  window.addEventListener("load", ()=> navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+
+/* ---------- 시작 ---------- */
+const last = STATIONS.find(s=>s.id === LS.get("last", null));
+if(last){ current = last; nowName.textContent = last.c+"  "+last.n; setState("눌러서 재생"); btnPlay.disabled=false; }
+render();
+</script>
+</body>
+</html>

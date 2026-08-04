@@ -1,0 +1,17 @@
+{
+  "name": "English Radio — 영어 라디오",
+  "short_name": "EngRadio",
+  "description": "전 세계 영어 라디오를 듣는 스트리밍 플레이어. 영어 학습용 난이도 표시 포함.",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1116",
+  "theme_color": "#0e1116",
+  "categories": ["music", "news", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
