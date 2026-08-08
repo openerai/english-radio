@@ -1,6 +1,6 @@
 /* English Radio — 앱 껍데기만 캐시하는 서비스워커.
    라디오 스트림과 검색 API는 교차 출처라 이 워커를 그냥 통과한다. */
-const CACHE  = "engradio-v1";
+const CACHE  = "engradio-v2";
 const ASSETS = [
   "./", "./index.html", "./hls.min.js", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"

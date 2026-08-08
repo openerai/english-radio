@@ -319,7 +319,51 @@ const STATIONS = [
   {n:"YourClassical Relax", d:"잔잔한 클래식. 수면·집중용", c:"🇺🇸", t:["music"],
    u:"https://relax.stream.publicradio.org/relax.mp3"},
   {n:"181.FM The Beat", d:"힙합 · R&B", c:"🇺🇸", t:["music"],
-   u:"https://listen.181fm.com/181-beat_128k.mp3"}
+   u:"https://listen.181fm.com/181-beat_128k.mp3"},
+
+  // 추가 추천 채널 — 뉴스·토크·지역 억양
+  {n:"WBUR Boston", d:"보스턴 NPR. 뉴스·시사·인터뷰", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://icecast-stream.wbur.org/wbur"},
+  {n:"KQED Public Radio", d:"샌프란시스코 공영 방송. 뉴스와 교양", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://streams.kqed.org/kqedradio"},
+  {n:"SomaFM Folk Forward", d:"현대 포크·어쿠스틱과 싱어송라이터", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/folkfwd-128-mp3"},
+  {n:"SomaFM Illinois Street Lounge", d:"레트로 라운지·이국적인 이지 리스닝", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/illstreet-128-mp3"},
+  {n:"KUOW Seattle", d:"시애틀 NPR. 심층 뉴스와 시사 토크", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://playerservices.streamtheworld.com/api/livestream-redirect/KUOWFM_HIGH_MP3.mp3"},
+  {n:"RNZ National", d:"뉴질랜드 공영 방송. 뉴스·시사·문화", c:"🇳🇿", t:["news","talk"], lv:2,
+   u:"https://stream-ice.radionz.co.nz/national.mp3"},
+  {n:"talkSPORT", d:"영국 축구 중심 스포츠 뉴스와 토크", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://radio.talksport.com/stream"},
+  {n:"talkRADIO", d:"영국 시사·생활 주제 전화 토크", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://radio.talkradio.co.uk/stream"},
+
+  // 추가 음악 채널 — 장르별 선택지
+  {n:"Radio Paradise Mellow Mix", d:"차분한 알터너티브·포크 선곡", c:"🇺🇸", t:["music"],
+   u:"https://stream.radioparadise.com/mellow-320"},
+  {n:"Radio Paradise Rock Mix", d:"클래식과 현대 락 중심 선곡", c:"🇺🇸", t:["music"],
+   u:"https://stream.radioparadise.com/rock-320"},
+  {n:"Radio Paradise Global Mix", d:"월드 뮤직과 장르 경계를 넘나드는 선곡", c:"🇺🇸", t:["music"],
+   u:"https://stream.radioparadise.com/global-320"},
+  {n:"SomaFM Drone Zone", d:"깊고 차분한 앨비언트·드론", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/dronezone-128-mp3"},
+  {n:"SomaFM Indie Pop Rocks!", d:"인디 팝과 알터너티브 락", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/indiepop-128-mp3"},
+  {n:"SomaFM Left Coast 70s", d:"미국 서부 감성의 1970년대 소프트락", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/seventies-128-mp3"},
+  {n:"SomaFM DEF CON Radio", d:"전자음악·사이버펑크·어두운 앨비언트", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/defcon-128-mp3"},
+  {n:"WWOZ New Orleans", d:"뉴올리언스 재즈·블루스·루츠 음악", c:"🇺🇸", t:["music"],
+   u:"https://wwoz-sc.streamguys1.com/wwoz-hi.mp3"},
+  {n:"KING FM Classical", d:"시애틀 비영리 클래식 전문 방송", c:"🇺🇸", t:["music"],
+   u:"https://classicalking.streamguys1.com/king-fm-mp3"},
+  {n:"KUSC Classical", d:"남가주 클래식 전문 공영 방송", c:"🇺🇸", t:["music"],
+   u:"https://playerservices.streamtheworld.com/api/livestream-redirect/KUSCMP128.mp3"},
+  {n:"WFMT Chicago", d:"시카고 클래식·오페라·실황 연주", c:"🇺🇸", t:["music"],
+   u:"https://wfmt.streamguys1.com/main-mp3"},
+  {n:"SomaFM PopTron", d:"신선한 인디 전자음악과 일렉트로팝", c:"🇺🇸", t:["music"],
+   u:"https://ice5.somafm.com/poptron-128-mp3"}
 ];
 STATIONS.forEach((s,i)=> s.id = "s"+i);
 
