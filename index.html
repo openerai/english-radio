@@ -363,7 +363,41 @@ const STATIONS = [
   {n:"WFMT Chicago", d:"시카고 클래식·오페라·실황 연주", c:"🇺🇸", t:["music"],
    u:"https://wfmt.streamguys1.com/main-mp3"},
   {n:"SomaFM PopTron", d:"신선한 인디 전자음악과 일렉트로팝", c:"🇺🇸", t:["music"],
-   u:"https://ice5.somafm.com/poptron-128-mp3"}
+   u:"https://ice5.somafm.com/poptron-128-mp3"},
+
+  // 추가 추천 채널 — 뉴스·토크
+  {n:"RTÉ Radio 1", d:"아일랜드 공영 뉴스·시사", c:"🇮🇪", t:["news","talk"], lv:2,
+   u:"https://icecast.rte.ie/radio1"},
+  {n:"BBC Radio Scotland", d:"스코틀랜드 억양의 BBC 지역 방송", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://as-hls-ww-live.akamaized.net/pool_43322914/live/ww/bbc_radio_scotland_fm/bbc_radio_scotland_fm.isml/bbc_radio_scotland_fm-audio%3d128000.norewind.m3u8"},
+  {n:"BBC Radio Wales", d:"웨일스 억양의 BBC 지역 방송", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://as-hls-ww-live.akamaized.net/pool_97517794/live/ww/bbc_radio_wales_fm/bbc_radio_wales_fm.isml/bbc_radio_wales_fm-audio%3d128000.norewind.m3u8"},
+  {n:"BBC Radio 4 Extra", d:"코미디·드라마 재방송. 빠른 구어체", c:"🇬🇧", t:["talk"], lv:3,
+   u:"https://as-hls-ww-live.akamaized.net/pool_26173715/live/ww/bbc_radio_four_extra/bbc_radio_four_extra.isml/bbc_radio_four_extra-audio%3d128000.norewind.m3u8"},
+  {n:"C-SPAN Radio", d:"미국 의회·정치 현장 중계", c:"🇺🇸", t:["news","talk"], lv:3,
+   u:"https://playerservices.streamtheworld.com/api/livestream-redirect/CSPANRADIOAAC.aac"},
+  {n:"WBEZ Chicago", d:"시카고 NPR 계열 공영 라디오", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://stream.wbez.org/wbez128.mp3"},
+
+  // 추가 추천 채널 — 음악
+  {n:"RTÉ 2FM", d:"아일랜드 대중음악 채널", c:"🇮🇪", t:["music"],
+   u:"https://icecast.rte.ie/2fm"},
+  {n:"Triple J", d:"호주 공영 청년·인디 음악 채널", c:"🇦🇺", t:["music"],
+   u:"https://abc.streamguys1.com/live/triplejnsw/icecast.audio"},
+  {n:"Smooth Radio", d:"영국 성인 취향 팝·소울", c:"🇬🇧", t:["music"],
+   u:"https://media-the.musicradio.com/SmoothLondonMP3"},
+  {n:"Magic Radio", d:"영국 이지 리스닝 히트곡", c:"🇬🇧", t:["music"],
+   u:"http://mp3.magic-radio.net/320"},
+  {n:"WFMU", d:"미국 프리폼 라디오. 장르 예측 불가", c:"🇺🇸", t:["music"],
+   u:"https://stream0.wfmu.org/freeform-128k"},
+  {n:"KCRW", d:"LA 공영 라디오. DJ 큐레이션 음악·토크", c:"🇺🇸", t:["music","talk"],
+   u:"https://streams.kcrw.com/kcrw_mp3"},
+  {n:"CBC Radio 2", d:"캐나다 공영 음악·문화 채널", c:"🇨🇦", t:["music"],
+   u:"https://cbcradiolive.akamaized.net/hls/live/2041037/ES_R2ETR/master.m3u8"},
+  {n:"181.FM Awesome 80s", d:"80년대 히트곡 전문", c:"🇺🇸", t:["music"],
+   u:"https://listen.181fm.com/181-awesome80s_128k.mp3"},
+  {n:"181.FM Chilled Out", d:"느긋한 다운템포·칠아웃", c:"🇺🇸", t:["music"],
+   u:"https://listen.181fm.com/181-chilled_128k.mp3"}
 ];
 STATIONS.forEach((s,i)=> s.id = "s"+i);
 
