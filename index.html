@@ -88,6 +88,9 @@
   .tag.lv2{color:var(--accent); border-color:var(--accent)}
   .tag.lv3{color:var(--warn); border-color:var(--warn)}
   .tag.http{color:var(--warn); border-color:var(--warn)}
+  .tag.mine{color:var(--accent2); border-color:var(--accent2)}
+  button.tag.del{cursor:pointer; font:inherit; font-size:10.5px}
+  button.tag.del:hover{color:var(--warn); border-color:var(--warn)}
   .star{
     position:absolute; top:9px; right:9px; background:none; border:0; font-size:16px;
     color:var(--line); padding:3px; line-height:1;
@@ -241,7 +244,7 @@
 </div>
 
 <script>
-/* ---------- 방송국 목록 (2026-08 기준 스트림 동작 확인) ---------- */
+/* ---------- 방송국 목록 (2026-08 기준 스트림 동작 확인, 2026-11 13개 추가) ---------- */
 const STATIONS = [
   // 영어 학습
   {n:"VOA Learning English", d:"천천히·쉬운 어휘로 읽는 미국 뉴스. 입문자에게 최적", c:"🇺🇸", t:["learn","news"], lv:1,
@@ -397,13 +400,46 @@ const STATIONS = [
   {n:"181.FM Awesome 80s", d:"80년대 히트곡 전문", c:"🇺🇸", t:["music"],
    u:"https://listen.181fm.com/181-awesome80s_128k.mp3"},
   {n:"181.FM Chilled Out", d:"느긋한 다운템포·칠아웃", c:"🇺🇸", t:["music"],
-   u:"https://listen.181fm.com/181-chilled_128k.mp3"}
+   u:"https://listen.181fm.com/181-chilled_128k.mp3"},
+
+  // 추가 추천 채널 — 영어 학습에 좋은 또렷한 뉴스·토크
+  {n:"RTHK Radio 3", d:"홍콩 공영 영어 채널. 속도가 느긋하고 발음이 또렷", c:"🇭🇰", t:["learn","news","talk"], lv:2,
+   u:"https://rthkradio3-live.akamaized.net/hls/live/2040079/radio3/master.m3u8"},
+  {n:"CNA938", d:"싱가포르 영어 뉴스·토크. 국제 뉴스 비중 높음", c:"🇸🇬", t:["learn","news","talk"], lv:2,
+   u:"https://playerservices.streamtheworld.com/api/livestream-redirect/938NOW_PREM.aac"},
+  {n:"Monocle Radio", d:"런던 기반 국제 시사·문화 토크. 차분한 진행", c:"🇬🇧", t:["news","talk"], lv:2,
+   u:"https://playerservices.streamtheworld.com/api/livestream-redirect/MONOCLE_24.mp3"},
+
+  // 추가 추천 채널 — 미국 지역 NPR (표준 미국식, 중급)
+  {n:"WAMU 88.5", d:"워싱턴 DC NPR. 정치·시사 심층 보도", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://wamu.cdnstream1.com/wamu.mp3"},
+  {n:"LAist 89.3", d:"로스앤젤레스 NPR(구 KPCC). 뉴스·문화", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://laist.streamguys1.com/kpcc-mp3"},
+  {n:"GBH 89.7 Boston", d:"보스턴 공영 라디오. 뉴스·교양 토크", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://wgbh-live.streamguys1.com/wgbh.mp3"},
+  {n:"MPR News", d:"미네소타 공영 뉴스. 중서부 표준 발음", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://nis.stream.publicradio.org/nis.mp3"},
+  {n:"KPBS San Diego", d:"샌디에이고 NPR. 뉴스·시사", c:"🇺🇸", t:["news","talk"], lv:2,
+   u:"https://kpbs.streamguys1.com/kpbs-mp3"},
+
+  // 추가 추천 채널 — 지역 억양 (호주·아일랜드·뉴질랜드·북아일랜드)
+  {n:"ABC Radio Sydney", d:"시드니 지역 공영 토크. 일상 대화체 호주 영어", c:"🇦🇺", t:["talk","news"], lv:2,
+   u:"https://streaming.abc-cdn.net.au/audio/hls/localsydney.m3u8?source=web"},
+  {n:"ABC Radio Melbourne", d:"멜버른 지역 공영 토크·뉴스", c:"🇦🇺", t:["talk","news"], lv:2,
+   u:"https://mediaserviceslive.akamaized.net/hls/live/2038300/localmelbourne/masterhq.m3u8"},
+  {n:"Newstalk (Ireland)", d:"아일랜드 민영 뉴스·전화 토크. 빠른 구어체", c:"🇮🇪", t:["news","talk"], lv:3,
+   u:"https://edge.audioxi.com/NT"},
+  {n:"Newstalk ZB", d:"뉴질랜드 1위 뉴스·토크. 키위 억양", c:"🇳🇿", t:["news","talk"], lv:3,
+   u:"https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_41AAC.aac"},
+  {n:"BBC Radio Ulster", d:"북아일랜드 억양의 BBC 지역 방송", c:"🇬🇧", t:["news","talk"], lv:3,
+   u:"https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/aks/bbc_radio_ulster.m3u8"}
 ];
 STATIONS.forEach((s,i)=> s.id = "s"+i);
 
 const FILTERS = [
   {k:"all",   label:"전체"},
   {k:"fav",   label:"★ 즐겨찾기"},
+  {k:"mine",  label:"📌 내 채널"},
   {k:"learn", label:"영어 학습"},
   {k:"news",  label:"뉴스 · 시사"},
   {k:"talk",  label:"토크 · 교양"},
@@ -417,6 +453,23 @@ const LS = {
   set(k,v){ try{ localStorage.setItem("engradio."+k, JSON.stringify(v)); }catch(e){} }
 };
 let favs   = LS.get("favs", []);
+let mine   = LS.get("mine", []);          // 전 세계 검색에서 저장한 내 채널
+mine.forEach((s,i)=>{ if(!s.id) s.id = "m"+i; });
+const ALL    = () => STATIONS.concat(mine);
+const isMine = s => mine.some(m => m.u === s.u);
+function addMine(s){
+  if(isMine(s)) return;
+  let n = s.n;
+  if(ALL().some(x=>x.n===n)) n += " (내 채널)";   // 이름 중복 방지(목록은 이름으로 찾음)
+  mine.push({id:"m"+Date.now(), n, d:s.d||"", c:s.c||"📻", u:s.u, br:s.br||0, t:[]});
+  LS.set("mine", mine);
+}
+function removeMine(n){
+  const i = mine.findIndex(m=>m.n===n);
+  if(i<0) return;
+  mine.splice(i,1); LS.set("mine", mine);
+  const f = favs.indexOf(n); if(f>=0){ favs.splice(f,1); LS.set("favs", favs); }
+}
 let filter = LS.get("filter", "all");
 let theme  = LS.get("theme", "dark");
 
@@ -479,7 +532,7 @@ function play(st, urlIndex){
     audio.src = url;             // 브라우저 기본 재생 (Safari는 HLS도 지원)
     audio.play().catch(onFail);
   }
-  LS.set("last", st.id.startsWith("s") ? st.id : null);
+  LS.set("last", st.id || null);
   render();
 }
 
@@ -583,7 +636,9 @@ window.addEventListener("beforeunload", ()=> LS.set("listen", listen));
 
 /* ---------- 카드 렌더링 ---------- */
 function cardHTML(s, isWorld){
-  const fav = favs.includes(s.n);
+  const saved = isWorld && isMine(s);
+  const fav = isWorld ? saved : favs.includes(s.n);
+  const mineCard = !isWorld && String(s.id||"").startsWith("m");
   const on  = current && current.n === s.n && !audio.paused;
   let tags = "";
   if(s.lv) tags += '<span class="tag '+LV[s.lv][1]+'">'+LV[s.lv][0]+'</span>';
@@ -592,9 +647,13 @@ function cardHTML(s, isWorld){
     if(m) tags += '<span class="tag">'+m+'</span>';
   });
   if(isWorld && s.u.startsWith("http:")) tags += '<span class="tag http">http</span>';
-  if(isWorld && s.br) tags += '<span class="tag">'+s.br+'k</span>';
+  if((isWorld || mineCard) && s.br) tags += '<span class="tag">'+s.br+'k</span>';
+  if(mineCard) tags += '<span class="tag mine">내 채널</span>'
+                     + '<button class="tag del" data-del="'+encodeURIComponent(s.n)+'" title="내 채널에서 삭제">✕ 삭제</button>';
+  const starTitle = isWorld ? (saved ? "내 채널에서 삭제" : "내 채널에 저장") : (fav ? "즐겨찾기 해제" : "즐겨찾기");
   return '<div class="card'+(on?" playing":"")+'" data-k="'+encodeURIComponent(s.n)+'">'
-    + '<button class="star'+(fav?" on":"")+'" data-fav="'+encodeURIComponent(s.n)+'">'+(fav?"★":"☆")+'</button>'
+    + '<button class="star'+(fav?" on":"")+'" data-fav="'+encodeURIComponent(s.n)+'"'
+    + (isWorld ? ' data-world="1"' : '') + ' title="'+starTitle+'">'+(fav?"★":"☆")+'</button>'
     + '<div class="nm">'+(s.c||"📻")+' '+esc(s.n)+'</div>'
     + '<div class="ds">'+esc(s.d||"")+'</div>'
     + '<div class="tags">'+tags+'<span class="eq"><i></i><i></i><i></i></span></div>'
@@ -609,9 +668,10 @@ function render(){
     '<button class="chip'+(filter===f.k?" on":"")+'" data-f="'+f.k+'">'+f.label+'</button>').join("");
 
   const q = qEl.value.trim().toLowerCase();
-  let list = STATIONS.filter(s=>{
+  let list = ALL().filter(s=>{
     if(filter==="fav"  && !favs.includes(s.n)) return false;
-    if(filter!=="all" && filter!=="fav" && !(s.t||[]).includes(filter)) return false;
+    if(filter==="mine" && !String(s.id||"").startsWith("m")) return false;
+    if(filter!=="all" && filter!=="fav" && filter!=="mine" && !(s.t||[]).includes(filter)) return false;
     if(q && !(s.n+" "+(s.d||"")).toLowerCase().includes(q)) return false;
     return true;
   });
@@ -620,6 +680,9 @@ function render(){
   listTitle.textContent = filter==="fav" ? "★ 즐겨찾기"
     : (FILTERS.find(f=>f.k===filter)||{}).label + " (" + list.length + ")";
   grid.innerHTML = list.map(s=>cardHTML(s,false)).join("");
+  emptyEl.textContent = filter==="mine" && !mine.length
+    ? "아직 저장한 채널이 없습니다. ‘전 세계 검색’ 결과에서 ☆을 누르면 여기에 저장됩니다."
+    : "검색 결과가 없습니다. ‘전 세계 검색’을 눌러보세요.";
   emptyEl.style.display = list.length ? "none" : "block";
 
   worldGrid.innerHTML = worldResults.map(s=>cardHTML(s,true)).join("");
@@ -630,7 +693,22 @@ document.addEventListener("click", e=>{
   const f = e.target.closest("[data-f]");
   if(f){ filter = f.dataset.f; LS.set("filter", filter); render(); return; }
 
+  const del = e.target.closest("[data-del]");
+  if(del){
+    removeMine(decodeURIComponent(del.dataset.del));
+    render(); e.stopPropagation(); return;
+  }
+
   const fv = e.target.closest("[data-fav]");
+  if(fv && fv.dataset.world){                      // 검색 결과 카드: 내 채널 저장 토글
+    const n  = decodeURIComponent(fv.dataset.fav);
+    const st = worldResults.find(s=>s.n===n);
+    if(st){
+      const m = mine.find(x=>x.u===st.u);
+      if(m) removeMine(m.n); else addMine(st);
+    }
+    render(); e.stopPropagation(); return;
+  }
   if(fv){
     const n = decodeURIComponent(fv.dataset.fav);
     const i = favs.indexOf(n);
@@ -642,7 +720,7 @@ document.addEventListener("click", e=>{
   const c = e.target.closest(".card");
   if(c){
     const n = decodeURIComponent(c.dataset.k);
-    const st = STATIONS.find(s=>s.n===n) || worldResults.find(s=>s.n===n);
+    const st = ALL().find(s=>s.n===n) || worldResults.find(s=>s.n===n);
     if(!st) return;
     if(current && current.n===st.n && !audio.paused) stopPlay(); else play(st, 0);
   }
@@ -684,7 +762,8 @@ $("#btnWorld").onclick = async ()=>{
         t: []
       }));
       worldInfo.textContent = "— " + worldResults.length + "개"
-        + (blocked ? "  (보안 연결이 아닌 " + blocked + "개 제외)" : "");
+        + (blocked ? "  (보안 연결이 아닌 " + blocked + "개 제외)" : "")
+        + (worldResults.length ? "  · ☆을 누르면 내 채널에 저장" : "");
       render();
       return;
     }catch(err){ /* 다음 서버 시도 */ }
@@ -716,9 +795,10 @@ document.addEventListener("keydown", e=>{
   else if(e.key==="ArrowDown"){ e.preventDefault(); volEl.value = Math.max(0,  +volEl.value-5); volEl.oninput(); }
   else if(e.key==="ArrowRight"||e.key==="ArrowLeft"){
     e.preventDefault();
-    const i = current ? STATIONS.findIndex(s=>s.n===current.n) : -1;
-    const nx = (i + (e.key==="ArrowRight"?1:-1) + STATIONS.length) % STATIONS.length;
-    play(STATIONS[nx<0?0:nx], 0);
+    const all = ALL();
+    const i = current ? all.findIndex(s=>s.n===current.n) : -1;
+    const nx = (i + (e.key==="ArrowRight"?1:-1) + all.length) % all.length;
+    play(all[nx<0?0:nx], 0);
   }
   else if(e.key==="/"){ e.preventDefault(); qEl.focus(); }
 });
@@ -729,8 +809,9 @@ if("mediaSession" in navigator){
   navigator.mediaSession.setActionHandler("pause", ()=> stopPlay());
   try{ navigator.mediaSession.setActionHandler("stop", ()=> stopPlay()); }catch(e){}
   const step = d => ()=>{
-    const i = current ? STATIONS.findIndex(s=>s.n===current.n) : -1;
-    play(STATIONS[(i + d + STATIONS.length) % STATIONS.length], 0);
+    const all = ALL();
+    const i = current ? all.findIndex(s=>s.n===current.n) : -1;
+    play(all[(i + d + all.length) % all.length], 0);
   };
   try{ navigator.mediaSession.setActionHandler("nexttrack",     step(1));  }catch(e){}
   try{ navigator.mediaSession.setActionHandler("previoustrack", step(-1)); }catch(e){}
@@ -767,7 +848,7 @@ if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
 }
 
 /* ---------- 시작 ---------- */
-const last = STATIONS.find(s=>s.id === LS.get("last", null));
+const last = ALL().find(s=>s.id === LS.get("last", null));
 if(last){ current = last; nowName.textContent = last.c+"  "+last.n; setState("눌러서 재생"); btnPlay.disabled=false; }
 render();
 </script>
